@@ -24,9 +24,16 @@ class QuantumNaturalGradient:
     """
     Quantum Natural Gradient optimizer (QNG).
     Uses the Fubini-Study metric (quantum Fisher information) to rescale gradients based on the geometry of parameter space.
+
+    qng_eps:      finite-difference step for the state derivatives
+    metric_reg:   diagonal regularisation added to the metric
+    metric_rcond: relative eigenvalue cutoff for the pseudoinverse
     """
-    def __init__(self, *args, qng_eps: float = 1e-6, **kwargs):
+    def __init__(self, *args, qng_eps: float = 1e-6, metric_reg: float = 1e-6,
+                 metric_rcond: float = 1e-2, **kwargs):
         self.qng_eps = qng_eps
+        self.metric_reg = metric_reg
+        self.metric_rcond = metric_rcond
         super().__init__(*args, **kwargs)
 
     def _update(self, gradient: Any) -> Any:
@@ -41,7 +48,7 @@ class QuantumNaturalGradient:
     
     def fsm(self):
         """
-        Compute Fisher information matrix (F) and return its pseudoinverse.
+        Compute Fisher information matrix (F) and return its regularised pseudoinverse.
         """
         g = np.zeros((self.params_dim,self.params_dim))
         Id=np.identity(self.params_dim, dtype=float)
@@ -54,7 +61,7 @@ class QuantumNaturalGradient:
                 state_i_state_j=np.vdot(state_i, state_j)
                 state_state_j=np.vdot(state, state_j)
                 g[i][j]=np.real(state_i_state_j-state_i_state*state_state_j)
-        return np.linalg.pinv(g)
+        return np.linalg.pinv(g + self.metric_reg*Id, rcond=self.metric_rcond, hermitian=True)
         
     
     def state_deriv_data(self,i):

@@ -104,7 +104,7 @@ class VQE_Ising_QNG_finit(
     RealAmplitudesAnsatz,
     IsingModel
 ):
-    """Ising model VQE with Quantum Natural Gradient Descent"""
+    """Ising model VQE with finite differences and Quantum Natural Gradient Descent"""
     pass
 
 
@@ -115,8 +115,9 @@ class VQE_Ising_QNG_spsa(
     RealAmplitudesAnsatz,
     IsingModel
 ):
-    """Ising model VQE with SPSA (efficient for high dimensions) and Adam"""
-    pass
+    """Ising model VQE with SPSA and Quantum Natural Gradient Descent (default learning rate 0.02)"""
+    def __init__(self, *args, learning_rate: float = 0.02, **kwargs):
+        super().__init__(*args, learning_rate=learning_rate, **kwargs)
 
 class VQE_Ising_QNG_psr(
     ParameterShiftGradient,
@@ -125,7 +126,7 @@ class VQE_Ising_QNG_psr(
     RealAmplitudesAnsatz,
     IsingModel
 ):
-    """VQE_Ising_PSR_const"""
+    """Ising model VQE with parameter shift rule and Quantum Natural Gradient Descent"""
     pass
 
 
